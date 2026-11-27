@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zorg - Seu Alien Virtual</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="device">
+    <div class="device-header">
+      <span class="brand">GALAXY-PET v1.0</span>
+      <span id="age-display">Idade: 0d</span>
+    </div>
+
+    <div class="screen" id="screen">
+      <div class="status-bars">
+        <div class="stat">
+          <span>🍭 Fome</span>
+          <div class="bar"><div id="hunger-bar" class="fill"></div></div>
+        </div>
+        <div class="stat">
+          <span>🎉 Diversão</span>
+          <div class="bar"><div id="fun-bar" class="fill"></div></div>
+        </div>
+        <div class="stat">
+          <span>⚡ Energia</span>
+          <div class="bar"><div id="energy-bar" class="fill"></div></div>
+        </div>
+      </div>
+
+      <div class="pet-stage">
+        <div id="speech-bubble" class="bubble hidden">Yum! Pirulito!</div>
+        <!-- Substitua pelo caminho da imagem gerada ou use o sprite animado -->
+        <img id="pet-sprite" src="assets/alien.png" alt="Alien Virtual" class="pet idle" />
+      </div>
+
+      <div id="status-text" class="status-text">Zorg está curtindo a brisa cósmica...</div>
+    </div>
+
+    <div class="controls">
+      <button onclick="feedPet()" title="Dar Pirulito">🍭 Alimentar</button>
+      <button onclick="playWithPet()" title="Brincar com Pato de Borracha">🦆 Brincar</button>
+      <button onclick="toggleSleep()" id="sleep-btn" title="Dormir / Acordar">💤 Dormir</button>
+      <button onclick="resetPet()" class="danger" title="Reiniciar">🔄 Reset</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+body {
+  background: radial-gradient(circle at top, #1b1035, #090514);
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.device {
+  background: linear-gradient(145deg, #ff3e9d, #9b2260);
+  padding: 24px;
+  border-radius: 36px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), inset 0 4px 10px rgba(255, 255, 255, 0.4);
+  width: 360px;
+  border: 4px solid #ffb8da;
+}
+
+.device-header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+  text-shadow: 1px 1px 2px #000;
+}
+
+.screen {
+  background: linear-gradient(180deg, #161838 0%, #2b1d52 100%);
+  border: 6px solid #222;
+  border-radius: 18px;
+  padding: 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 20px rgba(0, 255, 213, 0.2);
+}
+
+.screen.sleeping {
+  filter: brightness(0.45);
+}
+
+.status-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+
+.bar {
+  width: 65%;
+  height: 10px;
+  background: #0d0d1a;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid #444;
+}
+
+.fill {
+  height: 100%;
+  background: #00ffd5;
+  width: 100%;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.pet-stage {
+  height: 200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.pet {
+  width: 170px;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 20px;
+  border: 2px solid #00ffd5;
+  box-shadow: 0 0 15px rgba(0, 255, 213, 0.4);
+  transition: transform 0.2s;
+}
+
+.pet.idle {
+  animation: float 2.5s ease-in-out infinite;
+}
+
+.pet.happy {
+  animation: bounce 0.5s ease infinite;
+}
+
+.bubble {
+  position: absolute;
+  top: 5px;
+  right: 10px;
+  background: #fff;
+  color: #111;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  z-index: 10;
+}
+
+.hidden {
+  display: none;
+}
+
+.status-text {
+  text-align: center;
+  font-size: 0.8rem;
+  color: #a8ffef;
+  margin-top: 8px;
+  min-height: 2.2em;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+button {
+  background: #ffd166;
+  color: #1a1a1a;
+  border: none;
+  padding: 10px;
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #b88b28;
+  transition: transform 0.1s;
+}
+
+button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b88b28;
+}
+
+button.danger {
+  background: #ef476f;
+  color: #fff;
+  box-shadow: 0 4px 0 #9e1c3b;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.08) rotate(-4deg); }
+  75% { transform: scale(1.08) rotate(4deg); }
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+body {
+  background: radial-gradient(circle at top, #1b1035, #090514);
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.device {
+  background: linear-gradient(145deg, #ff3e9d, #9b2260);
+  padding: 24px;
+  border-radius: 36px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), inset 0 4px 10px rgba(255, 255, 255, 0.4);
+  width: 360px;
+  border: 4px solid #ffb8da;
+}
+
+.device-header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+  text-shadow: 1px 1px 2px #000;
+}
+
+.screen {
+  background: linear-gradient(180deg, #161838 0%, #2b1d52 100%);
+  border: 6px solid #222;
+  border-radius: 18px;
+  padding: 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 20px rgba(0, 255, 213, 0.2);
+}
+
+.screen.sleeping {
+  filter: brightness(0.45);
+}
+
+.status-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+
+.bar {
+  width: 65%;
+  height: 10px;
+  background: #0d0d1a;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid #444;
+}
+
+.fill {
+  height: 100%;
+  background: #00ffd5;
+  width: 100%;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.pet-stage {
+  height: 200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.pet {
+  width: 170px;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 20px;
+  border: 2px solid #00ffd5;
+  box-shadow: 0 0 15px rgba(0, 255, 213, 0.4);
+  transition: transform 0.2s;
+}
+
+.pet.idle {
+  animation: float 2.5s ease-in-out infinite;
+}
+
+.pet.happy {
+  animation: bounce 0.5s ease infinite;
+}
+
+.bubble {
+  position: absolute;
+  top: 5px;
+  right: 10px;
+  background: #fff;
+  color: #111;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  z-index: 10;
+}
+
+.hidden {
+  display: none;
+}
+
+.status-text {
+  text-align: center;
+  font-size: 0.8rem;
+  color: #a8ffef;
+  margin-top: 8px;
+  min-height: 2.2em;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+button {
+  background: #ffd166;
+  color: #1a1a1a;
+  border: none;
+  padding: 10px;
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #b88b28;
+  transition: transform 0.1s;
+}
+
+button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b88b28;
+}
+
+button.danger {
+  background: #ef476f;
+  color: #fff;
+  box-shadow: 0 4px 0 #9e1c3b;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.08) rotate(-4deg); }
+  75% { transform: scale(1.08) rotate(4deg); }
+}
+
+const STORAGE_KEY = 'zorg_alien_pet_v1';
+
+let state = {
+  hunger: 80,
+  fun: 80,
+  energy: 90,
+  isSleeping: false,
+  birthDate: Date.now(),
+  lastUpdate: Date.now()
+};
+
+// Carrega estado salvo e calcula o tempo offline
+function loadState() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    state = JSON.parse(saved);
+    const elapsedSeconds = Math.floor((Date.now() - state.lastUpdate) / 1000);
+    applyTimeDecay(elapsedSeconds);
+  }
+  updateUI();
+}
+
+function saveState() {
+  state.lastUpdate = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function applyTimeDecay(seconds) {
+  if (seconds <= 0) return;
+  // Perde ~1 ponto a cada 30 segundos
+  const ticks = seconds / 30;
+  if (state.isSleeping) {
+    state.energy = Math.min(100, state.energy + ticks * 2);
+    state.hunger = Math.max(0, state.hunger - ticks * 0.5);
+  } else {
+    state.hunger = Math.max(0, state.hunger - ticks * 1);
+    state.fun = Math.max(0, state.fun - ticks * 1.2);
+    state.energy = Math.max(0, state.energy - ticks * 0.8);
+  }
+}
+
+function showBubble(text) {
+  const bubble = document.getElementById('speech-bubble');
+  const sprite = document.getElementById('pet-sprite');
+  bubble.textContent = text;
+  bubble.classList.remove('hidden');
+  sprite.classList.remove('idle');
+  sprite.classList.add('happy');
+
+  setTimeout(() => {
+    bubble.classList.add('hidden');
+    sprite.classList.remove('happy');
+    sprite.classList.add('idle');
+  }, 2000);
+}
+
+function feedPet() {
+  if (state.isSleeping) return showBubble('Zzz... Acorde-me antes!');
+  state.hunger = Math.min(100, state.hunger + 20);
+  state.energy = Math.min(100, state.energy + 5);
+  showBubble('🍭 Pirulito cósmico!');
+  saveState();
+  updateUI();
+}
+
+function playWithPet() {
+  if (state.isSleeping) return showBubble('Zzz... Estou sonhando!');
+  if (state.energy < 15) return showBubble('Muito cansado...');
+  state.fun = Math.min(100, state.fun + 25);
+  state.energy = Math.max(0, state.energy - 15);
+  state.hunger = Math.max(0, state.hunger - 10);
+  showBubble('🦆 Quack espacial!');
+  saveState();
+  updateUI();
+}
+
+function toggleSleep() {
+  state.isSleeping = !state.isSleeping;
+  showBubble(state.isSleeping ? '💤 Boa noite...' : '☀️ Bom dia, Terra!');
+  saveState();
+  updateUI();
+}
+
+function resetPet() {
+  if (!confirm('Deseja reiniciar o seu alienígena?')) return;
+  state = {
+    hunger: 80,
+    fun: 80,
+    energy: 90,
+    isSleeping: false,
+    birthDate: Date.now(),
+    lastUpdate: Date.now()
+  };
+  saveState();
+  updateUI();
+}
+
+function updateBar(id, value) {
+  const el = document.getElementById(id);
+  el.style.width = `${Math.round(value)}%`;
+  if (value < 25) el.style.background = '#ef476f';
+  else if (value < 55) el.style.background = '#ffd166';
+  else el.style.background = '#00ffd5';
+}
+
+function updateUI() {
+  updateBar('hunger-bar', state.hunger);
+  updateBar('fun-bar', state.fun);
+  updateBar('energy-bar', state.energy);
+
+  const days = Math.floor((Date.now() - state.birthDate) / (1000 * 60 * 60 * 24));
+  document.getElementById('age-display').textContent = `Idade: ${days}d`;
+
+  const screen = document.getElementById('screen');
+  const sleepBtn = document.getElementById('sleep-btn');
+  const statusText = document.getElementById('status-text');
+
+  if (state.isSleeping) {
+    screen.classList.add('sleeping');
+    sleepBtn.textContent = '☀️ Acordar';
+    statusText.textContent = 'Zorg está recarregando as baterias na nave...';
+  } else {
+    screen.classList.remove('sleeping');
+    sleepBtn.textContent = '💤 Dormir';
+    if (state.hunger < 25) statusText.textContent = 'Zorg quer um pirulito gigante urgente!';
+    else if (state.fun < 25) statusText.textContent = 'Zorg está entediado. Jogue um pato de borracha!';
+    else if (state.energy < 25) statusText.textContent = 'Zorg está caindo de sono...';
+    else statusText.textContent = 'Zorg está curtindo a brisa cósmica!';
+  }
+}
+
+// Loop em tempo real (a cada 3 segundos)
+setInterval(() => {
+  applyTimeDecay(3);
+  saveState();
+  updateUI();
+}, 3000);
+
+loadState();
+
